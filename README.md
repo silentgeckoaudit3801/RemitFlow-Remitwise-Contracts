@@ -35,6 +35,24 @@ cancel the transfer and reclaim the funds after the deadline passes.
 | `get_token() -> Address` | Return the configured token. |
 | `counter() -> u64` | Return the number of transfers created. |
 
+## Event schemas
+
+The contract emits Soroban events from `src/events.rs`; indexers can use the first topic symbol as the event name and, for transfer lifecycle events, the second topic as the transfer id.
+
+| Event | Topics | Data payload | Trigger |
+| --- | --- | --- | --- |
+| `init` | `("init",)` | `(admin: Address, token: Address)` | Contract initialization. |
+| `created` | `("created", id: u64)` | `(from: Address, recipient: Address, amount: i128, expiry: u64)` | Sender creates and funds an escrow transfer. |
+| `claimed` | `("claimed", id: u64)` | `(recipient: Address, amount: i128)` | Recipient claims a pending transfer before expiry. |
+| `cancelled` | `("cancelled", id: u64)` | `(from: Address, amount: i128)` | Sender cancels an expired pending transfer. |
+| `paused` | `("paused",)` | `admin: Address` | Admin pauses new transfer creation. |
+| `unpaused` | `("unpaused",)` | `admin: Address` | Admin resumes new transfer creation. |
+| `caller_added` | `("caller_added",)` | `caller: Address` | Admin adds a privileged caller. |
+| `caller_removed` | `("caller_removed",)` | `caller: Address` | Admin removes a privileged caller. |
+| `admin_transfer_started` | `("admin_transfer_started",)` | `(current_admin: Address, pending_admin: Address)` | Current admin nominates a replacement admin. |
+| `admin_transfer_completed` | `("admin_transfer_completed",)` | `(old_admin: Address, new_admin: Address)` | Pending admin accepts ownership. |
+
+See [docs/event-reference.md](docs/event-reference.md) for the canonical event reference and `test_event_payload_contents` for automated payload-shape coverage.
 ### Paginating transfers
 
 Call `get_transfers_paged(start_id, limit)` to read records without loading the
