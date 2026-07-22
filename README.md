@@ -53,6 +53,7 @@ The contract emits Soroban events from `src/events.rs`; indexers can use the fir
 | `admin_transfer_completed` | `("admin_transfer_completed",)` | `(old_admin: Address, new_admin: Address)` | Pending admin accepts ownership. |
 
 See [docs/event-reference.md](docs/event-reference.md) for the canonical event reference and `test_event_payload_contents` for automated payload-shape coverage.
+
 ### Paginating transfers
 
 Call `get_transfers_paged(start_id, limit)` to read records without loading the
